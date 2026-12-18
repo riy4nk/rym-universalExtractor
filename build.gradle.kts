@@ -4,5 +4,7 @@ plugins {
     alias(libs.plugins.android.kotlin.multiplatform.library) apply false
 }
 
-group = "io.github.riy4nk"
-version = "0.1.0-SNAPSHOT"
+allprojects {
+    group = "io.github.riy4nk"
+    version = "0.1.0-SNAPSHOT"
+}

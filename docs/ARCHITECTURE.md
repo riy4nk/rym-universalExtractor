@@ -12,17 +12,13 @@
 
 - **Public API:** UniversalExtractor, ProviderRegistry, provider contracts.
 - **Domain models:** Track, Album, Artist, Playlist, MediaRef, and StreamInfo.
-- **Transport:** Ktor HttpClient with OkHttp on Android and Darwin on iOS.
-- **Provider adapters:** independent implementations that translate one provider's API or permitted web protocol into domain models.
+- **Transport foundation:** internal Ktor HTTP client with OkHttp on Android and Darwin on iOS.
+- **Provider adapters:** independent implementations that translate a provider's official API or permitted integration surface into domain models.
 - **Applications:** Rymusix Android and iOS clients. UI and platform playback engines remain in the applications.
 
 ## Request flow
 
-1. The application selects a registered provider.
-2. The application checks that the provider implements the required capability interface.
-3. The provider performs its request using an injected or platform-default HTTP client.
-4. Provider-specific response objects are mapped into shared domain models.
-5. The application receives a typed model or a documented provider error.
+The current commit establishes the domain model, provider capability contracts, registry, and platform HTTP engine. It does not yet ship a public provider transport context or a real provider adapter. Those are required before provider adapters can be integrated cleanly and are tracked as core hardening work.
 
 ## Extension policy
 
@@ -34,4 +30,4 @@ Shared code belongs in commonMain. Platform-specific HTTP engines belong in andr
 
 ## Threading and lifecycle
 
-Register and unregister providers during application setup. After concurrent requests begin, treat the registry as read-only. Close UniversalExtractor when the owning application component is disposed; this closes its HTTP client.
+Register providers during application setup, before concurrent requests begin. Treat the registry as read-only during concurrent requests. Close UniversalExtractor when the owning application component is disposed; this closes its internal HTTP client.

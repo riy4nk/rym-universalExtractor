@@ -15,7 +15,7 @@ rym-universalExtractor is a reusable library for Rymusix and other clients. It k
 - **One shared core:** Kotlin Multiplatform common code.
 - **Native targets:** Android library (AAR) and iOS frameworks.
 - **Provider architecture:** implement only the capabilities a provider genuinely supports.
-- **Explicit transport:** a Ktor HTTP client uses OkHttp on Android and Darwin on iOS.
+- **Platform networking:** Ktor uses OkHttp on Android and Darwin on iOS.
 - **Community workflow:** documented contribution rules, issue templates, dependency automation, and CI.
 
 ## Architecture
@@ -24,10 +24,10 @@ rym-universalExtractor is a reusable library for Rymusix and other clients. It k
 Android app (Kotlin) ─┐
                       ├── rym-universalExtractor
 iOS app (Swift) ──────┘       │
-                              ├── Shared models and API
+                              ├── Shared models and provider API
                               ├── Provider registry
-                              ├── Ktor HTTP client
-                              └── Provider adapters (added independently)
+                              ├── Platform HTTP engine
+                              └── Provider adapters (to be added)
                                       ├── Search
                                       ├── Track / album / artist metadata
                                       ├── Playlist metadata
@@ -47,7 +47,9 @@ The common API does not assume that every provider supports every feature. A pro
 | Provider contracts and registry | Initial implementation |
 | Android OkHttp engine | Configured |
 | iOS Darwin engine | Configured |
-| Automated build workflow | Configured; first run pending |
+| Gradle Wrapper | Added (9.8.1) |
+| Community docs and issue templates | Added |
+| Automated build workflow | Added; build validation in progress |
 | Real provider adapters | Not implemented yet |
 | Published Maven / XCFramework release | Not published |
 
@@ -55,19 +57,19 @@ The common API does not assume that every provider supports every feature. A pro
 
 The project uses Gradle 9.8.1, JDK 17, Kotlin 2.5.0, and Android Gradle Plugin 9.4.1.
 
-Open the repository in a recent Android Studio or IntelliJ IDEA with the Kotlin Multiplatform plugin. For command-line builds, install Gradle 9.8.1 and JDK 17.
+Open the repository in a recent Android Studio or IntelliJ IDEA with the Kotlin Multiplatform plugin. For command-line builds, install JDK 17 and Android SDK Platform 36.
 
-Build the Android library and run available tests:
+Run the shared tests and build the Android library:
 
 ~~~shell
-gradle :core:allTests :core:assemble
+./gradlew :core:allTests :core:assemble
 ~~~
 
 Build the iOS device and simulator frameworks (requires macOS and Xcode):
 
 ~~~shell
-gradle :core:linkReleaseFrameworkIosArm64
-gradle :core:linkReleaseFrameworkIosSimulatorArm64
+./gradlew :core:linkReleaseFrameworkIosArm64
+./gradlew :core:linkReleaseFrameworkIosSimulatorArm64
 ~~~
 
 ## Using the core
