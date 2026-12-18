@@ -3,6 +3,7 @@ package io.github.riy4nk.universalextractor.provider
 import io.github.riy4nk.universalextractor.model.ProviderPage
 import io.github.riy4nk.universalextractor.model.Track
 import io.github.riy4nk.universalextractor.model.TrackSearchRequest
+import io.github.riy4nk.universalextractor.network.HttpTransport
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -55,7 +56,9 @@ class ProviderRegistryTest {
             displayName = "Sample provider",
         )
 
-        override suspend fun searchTracks(request: TrackSearchRequest): ProviderPage<Track> =
-            ProviderPage(items = emptyList())
+        override suspend fun searchTracks(
+            request: TrackSearchRequest,
+            transport: HttpTransport,
+        ): ProviderPage<Track> = ProviderPage(items = emptyList())
     }
 }

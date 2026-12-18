@@ -10,15 +10,22 @@
 
 ## Layers
 
-- **Public API:** UniversalExtractor, ProviderRegistry, provider contracts.
+- **Public API:** UniversalExtractor, ProviderRegistry, provider contracts, and HttpTransport.
 - **Domain models:** Track, Album, Artist, Playlist, MediaRef, and StreamInfo.
-- **Transport foundation:** internal Ktor HTTP client with OkHttp on Android and Darwin on iOS.
+- **Transport adapter:** public platform-neutral request/response types backed internally by Ktor.
+- **Platform engines:** OkHttp on Android and Darwin on iOS.
 - **Provider adapters:** independent implementations that translate a provider's official API or permitted integration surface into domain models.
 - **Applications:** Rymusix Android and iOS clients. UI and platform playback engines remain in the applications.
 
 ## Request flow
 
-The current commit establishes the domain model, provider capability contracts, registry, and platform HTTP engine. It does not yet ship a public provider transport context or a real provider adapter. Those are required before provider adapters can be integrated cleanly and are tracked as core hardening work.
+1. The application creates UniversalExtractor and registers provider adapters.
+2. The application retrieves a provider and calls one of its supported capability interfaces.
+3. The application passes extractor.httpTransport into the provider operation.
+4. The provider uses the neutral HttpTransport contract; the library delegates requests to the current platform engine.
+5. Provider-specific response objects are mapped into shared domain models.
+
+A real provider adapter is not included yet. Each adapter must have its own implementation, fixtures, tests, and provider-permission notes before it is described as supported.
 
 ## Extension policy
 
@@ -26,7 +33,7 @@ A provider must implement only the operations it supports. For example, search s
 
 ## Platform boundaries
 
-Shared code belongs in commonMain. Platform-specific HTTP engines belong in androidMain and iosMain. SwiftUI and Android UI code do not belong in this library.
+Shared code belongs in commonMain. Ktor and platform-specific HTTP engines stay behind the shared transport adapter. SwiftUI and Android UI code do not belong in this library.
 
 ## Threading and lifecycle
 

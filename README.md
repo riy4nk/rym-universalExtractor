@@ -15,7 +15,7 @@ rym-universalExtractor is a reusable library for Rymusix and other clients. It k
 - **One shared core:** Kotlin Multiplatform common code.
 - **Native targets:** Android library (AAR) and iOS frameworks.
 - **Provider architecture:** implement only the capabilities a provider genuinely supports.
-- **Platform networking:** Ktor uses OkHttp on Android and Darwin on iOS.
+- **Platform networking:** providers use a neutral HttpTransport API backed by OkHttp on Android and Darwin on iOS.
 - **Community workflow:** documented contribution rules, issue templates, dependency automation, and CI.
 
 ## Architecture
@@ -25,8 +25,8 @@ Android app (Kotlin) ─┐
                       ├── rym-universalExtractor
 iOS app (Swift) ──────┘       │
                               ├── Shared models and provider API
-                              ├── Provider registry
-                              ├── Platform HTTP engine
+                              ├── Capability-based provider registry
+                              ├── HttpTransport contract
                               └── Provider adapters (to be added)
                                       ├── Search
                                       ├── Track / album / artist metadata
@@ -45,6 +45,7 @@ The common API does not assume that every provider supports every feature. A pro
 | iOS device and simulator targets | Configured |
 | Shared metadata models | Initial implementation |
 | Provider contracts and registry | Initial implementation |
+| Platform-neutral HTTP transport API | Initial implementation |
 | Android OkHttp engine | Configured |
 | iOS Darwin engine | Configured |
 | Gradle Wrapper | Added (9.8.1) |
@@ -72,19 +73,25 @@ Build the iOS device and simulator frameworks (requires macOS and Xcode):
 ./gradlew :core:linkReleaseFrameworkIosSimulatorArm64
 ~~~
 
-## Using the core
+## Provider integration example
 
-The first API is intentionally small. An application creates one extractor instance and registers provider adapters:
+A provider implements only the operations its source actually supports. The application supplies the shared transport:
 
 ~~~kotlin
 val extractor = UniversalExtractor()
 extractor.registerProvider(myMusicProvider)
 
-val provider = extractor.providers.find("my-provider")
+val search = extractor.providers.find("my-provider") as? TrackSearchProvider
+    ?: error("Provider does not support track search")
+
+val page = search.searchTracks(
+    TrackSearchRequest(query = "ambient"),
+    extractor.httpTransport,
+)
 extractor.close()
 ~~~
 
-Provider adapters implement the interfaces in the core module, such as TrackSearchProvider, TrackDetailsProvider, or StreamResolver. See docs/PROVIDER_GUIDE.md before adding an integration.
+See docs/PROVIDER_GUIDE.md before adding an integration.
 
 ## Provider and legal policy
 

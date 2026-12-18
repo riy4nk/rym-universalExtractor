@@ -8,6 +8,7 @@ import io.github.riy4nk.universalextractor.model.ProviderPage
 import io.github.riy4nk.universalextractor.model.StreamInfo
 import io.github.riy4nk.universalextractor.model.Track
 import io.github.riy4nk.universalextractor.model.TrackSearchRequest
+import io.github.riy4nk.universalextractor.network.HttpTransport
 
 data class ProviderDescriptor(
     /** Stable machine-readable id, for example "youtube-music". */
@@ -32,25 +33,36 @@ interface MusicProvider {
 }
 
 interface TrackSearchProvider : MusicProvider {
-    suspend fun searchTracks(request: TrackSearchRequest): ProviderPage<Track>
+    suspend fun searchTracks(
+        request: TrackSearchRequest,
+        transport: HttpTransport,
+    ): ProviderPage<Track>
 }
 
 interface TrackDetailsProvider : MusicProvider {
-    suspend fun getTrack(ref: MediaRef): Track?
+    suspend fun getTrack(ref: MediaRef, transport: HttpTransport): Track?
 }
 
 interface AlbumDetailsProvider : MusicProvider {
-    suspend fun getAlbum(ref: MediaRef): Album?
+    suspend fun getAlbum(ref: MediaRef, transport: HttpTransport): Album?
 }
 
 interface ArtistDetailsProvider : MusicProvider {
-    suspend fun getArtist(ref: MediaRef): Artist?
-    suspend fun getArtistAlbums(ref: MediaRef): ProviderPage<Album>
+    suspend fun getArtist(ref: MediaRef, transport: HttpTransport): Artist?
+    suspend fun getArtistAlbums(
+        ref: MediaRef,
+        pageToken: String?,
+        transport: HttpTransport,
+    ): ProviderPage<Album>
 }
 
 interface PlaylistDetailsProvider : MusicProvider {
-    suspend fun getPlaylist(ref: MediaRef): Playlist?
-    suspend fun getPlaylistTracks(ref: MediaRef, pageToken: String? = null): ProviderPage<Track>
+    suspend fun getPlaylist(ref: MediaRef, transport: HttpTransport): Playlist?
+    suspend fun getPlaylistTracks(
+        ref: MediaRef,
+        pageToken: String?,
+        transport: HttpTransport,
+    ): ProviderPage<Track>
 }
 
 /**
@@ -60,7 +72,8 @@ interface PlaylistDetailsProvider : MusicProvider {
 interface StreamResolver : MusicProvider {
     suspend fun resolveStream(
         trackRef: MediaRef,
-        maxBitrateKbps: Int? = null,
+        maxBitrateKbps: Int?,
+        transport: HttpTransport,
     ): StreamInfo?
 }
 
