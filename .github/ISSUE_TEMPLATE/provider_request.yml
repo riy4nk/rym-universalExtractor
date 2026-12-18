@@ -1,0 +1,34 @@
+name: Provider integration request
+description: Propose a new music source for the community to investigate.
+title: "[Provider]: "
+labels: ["provider-request"]
+body:
+  - type: input
+    id: provider
+    attributes:
+      label: Provider name
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Official API or documentation URL
+    validations:
+      required: true
+  - type: checkboxes
+    id: capability
+    attributes:
+      label: Requested capabilities
+      options:
+        - label: Track search
+        - label: Track and album metadata
+        - label: Artist and discography
+        - label: Playlist metadata
+        - label: Playback stream resolution where permitted
+  - type: textarea
+    id: access
+    attributes:
+      label: Access method and permission notes
+      description: Describe documented access requirements, terms, and any rate limits.
+    validations:
+      required: true
